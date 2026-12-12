@@ -335,3 +335,21 @@ async def test_core_membership_does_not_bypass_erp_membership(
             "/api/v1/auth/platform-context", headers=platform.headers()
         )
     ).status_code == 403
+
+
+@pytest.mark.asyncio
+async def test_unified_transport_uses_explicit_internal_service_without_changing_public_identity(monkeypatch):
+    monkeypatch.setattr(config, "PLATFORM_CORE_INTERNAL", True)
+    monkeypatch.setattr(config, "PLATFORM_MANAGED_TRANSPORT", True)
+    monkeypatch.setattr(config, "PLATFORM_CORE_API", "https://web.example.test/core-api/api/v1")
+    monkeypatch.setattr(config, "PLATFORM_OIDC_ISSUER", "https://identity.example.test/realms/xarionix")
+    seen = []
+    def transport(request):
+        seen.append(request)
+        return httpx.Response(200,json={"status":"active"})
+    async with httpx.AsyncClient(transport=httpx.MockTransport(transport)) as client:
+        provider = PlatformProvider(client)
+        assert await provider.core("/me", "test-opaque-token") == {"status":"active"}
+        assert str(seen[0].url) == "http://core:8000/api/v1/me"
+        assert provider.verifier.settings.oidc_issuer == "https://identity.example.test/realms/xarionix"
+        assert provider.verifier.settings.oidc_backchannel == "http://keycloak:8080/realms/xarionix"

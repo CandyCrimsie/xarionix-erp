@@ -284,3 +284,5 @@ docker compose up -d --build --no-deps api
 SQL идемпотентный; `create_all()` не добавляет эти колонки в старую базу.
 Для production сначала сделайте резервную копию и примените DDL согласно
 эксплуатационному процессу. Alembic в этом этапе не добавляется.
+
+Единый development-запуск с платформой доступен через соседний `xarionix-deploy`. ERP включается явно (`XARIONIX_ERP_ENABLED=true`), использует собственные PostgreSQL/Redis и прежние числовые IDs. Внутренние Core/OIDC transports включаются только отдельными opt-in настройками; публичные issuer и identity bindings сохраняются. Самостоятельный запуск и ERP RBAC не меняются. Подключение существующей ERP DB требует отдельного backup и согласия на штатный schema upgrade.

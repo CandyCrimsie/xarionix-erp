@@ -67,6 +67,8 @@ class Config(BaseSettings):
     PLATFORM_OIDC_ISSUER: str = ""
     PLATFORM_OIDC_AUDIENCE: str = "xarionix-erp"
     PLATFORM_OIDC_CLIENT_ID: str = ""
+    PLATFORM_MANAGED_TRANSPORT: bool = False
+    PLATFORM_CORE_INTERNAL: bool = False
 
     @model_validator(mode="after")
     def validate_platform(self) -> "Config":
@@ -78,6 +80,8 @@ class Config(BaseSettings):
                 raise ValueError("PLATFORM_CORE_API must end in /api/v1")
             if not self.PLATFORM_OIDC_CLIENT_ID or self.PLATFORM_OIDC_AUDIENCE != "xarionix-erp":
                 raise ValueError("Explicit browser client and dedicated ERP audience required")
+            if self.PLATFORM_MANAGED_TRANSPORT and not self.PLATFORM_OIDC_ISSUER.endswith("/realms/xarionix"):
+                raise ValueError("Managed transport requires the xarionix realm")
         return self
 
     MAP_TILES_ENABLED: bool = False

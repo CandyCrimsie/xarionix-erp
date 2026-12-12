@@ -33,7 +33,8 @@ class PlatformProvider:
                 environment="development"
                 if config.PLATFORM_DEVELOPMENT
                 else "production",
-                oidc_backchannel=None,
+                oidc_backchannel="http://keycloak:8080/realms/xarionix"
+                if config.PLATFORM_MANAGED_TRANSPORT else None,
                 oidc_algorithms=["RS256"],
                 oidc_audience=config.PLATFORM_OIDC_AUDIENCE,
                 oidc_leeway_seconds=0,
@@ -47,7 +48,7 @@ class PlatformProvider:
         try:
             async with self.client.stream(
                 "GET",
-                config.PLATFORM_CORE_API + path,
+                ("http://core:8000/api/v1" if config.PLATFORM_CORE_INTERNAL else config.PLATFORM_CORE_API) + path,
                 headers={"Authorization": "Bearer " + token},
             ) as response:
                 if response.status_code in {401, 403, 404}:
